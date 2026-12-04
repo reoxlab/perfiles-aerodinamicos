@@ -1,0 +1,18 @@
+Campos muestreados (rejilla x [-2, 8] m, y [-1.5, 1.5] m,
+paso 0.05 m; rapidez máxima por instante en m/s)
+
+naca0012     t=800   |U|max = 13.11 m/s, media =  9.93
+naca0024     t=800   |U|max = 13.99 m/s, media =  9.91
+naca0018     t=800   |U|max = 13.63 m/s, media =  9.91
+rectangulo   t=1.5   |U|max = 12.17 m/s, media =  9.28
+rectangulo   t=1.8   |U|max = 12.14 m/s, media =  9.71
+rectangulo   t=2.1   |U|max = 12.30 m/s, media =  9.84
+rectangulo   t=2.4   |U|max = 12.59 m/s, media =  9.95
+rectangulo   t=2.7   |U|max = 12.65 m/s, media =  9.80
+rectangulo   t=3     |U|max = 12.19 m/s, media =  9.75
+diamante     t=1.5   |U|max = 12.21 m/s, media =  9.43
+diamante     t=1.8   |U|max = 12.31 m/s, media =  9.89
+diamante     t=2.1   |U|max = 12.37 m/s, media = 10.05
+diamante     t=2.4   |U|max = 12.47 m/s, media = 10.17
+diamante     t=2.7   |U|max = 12.25 m/s, media = 10.03
+diamante     t=3     |U|max = 11.80 m/s, media =  9.99

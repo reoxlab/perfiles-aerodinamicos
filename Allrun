@@ -1,0 +1,92 @@
+#!/bin/bash
+# Perfiles aerodinámicos Reox Lab: 5 perfiles 2D, mismas condiciones
+# (U = 10 m/s, Re ~ 6.6e5, ángulo de ataque 5 grados), OpenFOAM 13
+# (solver incompressibleFluid, k-omega SST) en Magi.
+#
+#   ./Allrun [perfil|all] [nProcs]   (por defecto: all, 4 procesos)
+#
+# Por perfil: genera el caso (scripts Python), malla de fondo +
+# surfaceFeatureExtract + snappyHexMesh, convierte delante/detrás a
+# empty, inicializa con potentialFoam, resuelve en paralelo y
+# reconstruye los tiempos. Los perfiles 1-3 (NACA) son SIMPLE
+# estacionario; 4-5 (rectángulo, diamante) son PIMPLE transitorio.
+#
+# El crédito «Modelado con OpenFOAM» va en el vídeo y en la
+# documentación, no solo aquí.
+cd "${0%/*}" || exit 1
+# La bashrc de OF13 se carga ANTES de set -euo pipefail: su detección
+# de ParaView usa tuberías con 'head -n 1' que mueren por SIGPIPE, y
+# con pipefail + errexit eso mataba el script (rc=141). También
+# referencia ZSH_NAME sin proteger (muere con set -u).
+# HWLOC_COMPONENTS=-gl es el quirk de MPI en shells no interactivos.
+export HWLOC_COMPONENTS=-gl
+source /opt/openfoam13/etc/bashrc
+set -euo pipefail
+command -v foamRun > /dev/null || { echo "falta OpenFOAM 13 (/opt/openfoam13)" >&2; exit 1; }
+
+PERFILES="naca0012 naca0024 naca0018 rectangulo diamante"
+run="${1:-all}"
+nproc="${2:-4}"
+case "$run" in
+  all) lista="$PERFILES" ;;
+  naca0012|naca0024|naca0018|rectangulo|diamante) lista="$run" ;;
+  *) echo "uso: $0 [perfil|all] [nProcs]" >&2; exit 2 ;;
+esac
+
+# Genera (o regenera) los diccionarios de todos los casos.
+.venv/bin/python openfoam/generar_casos.py > log.generar 2>&1 \
+  || { echo "generar_casos falló, ver log.generar" >&2; exit 1; }
+
+mallar_uno() {
+  local clave="$1" caso="runs/$clave"
+  if [ ! -f "$caso/constant/polyMesh/boundary" ]; then
+    (cd "$caso" && blockMesh > log.blockMesh 2>&1) \
+      || { echo "$clave: blockMesh falló, ver $caso/log.blockMesh" >&2; exit 1; }
+    (cd "$caso" && surfaceFeatures > log.surfaceFeatures 2>&1) \
+      || { echo "$clave: surfaceFeatures falló" >&2; exit 1; }
+    (cd "$caso" && snappyHexMesh -overwrite > log.snappyHexMesh 2>&1) \
+      || { echo "$clave: snappyHexMesh falló, ver $caso/log.snappyHexMesh" >&2; exit 1; }
+    .venv/bin/python scripts/a_empty.py "$caso" > /dev/null \
+      || { echo "$clave: a_empty falló" >&2; exit 1; }
+    (cd "$caso" && checkMesh > log.checkMesh 2>&1) \
+      || { echo "$clave: checkMesh falló, ver $caso/log.checkMesh" >&2; exit 1; }
+    grep -E "cells:|Mesh non-orthogonality|Max skewness|Failed" "$caso/log.checkMesh"
+  fi
+  echo "malla lista: $caso"
+}
+
+resolver_uno() {
+  local clave="$1" caso="runs/$clave"
+  # Inicialización: campo uniforme de 10 m/s (generar_casos lo acaba
+  # de reescribir). potentialFoam NO se usa: con la BC freestream
+  # devolvía un campo a la mitad (~5 m/s) y el tutorial airFoil2D
+  # tampoco lo usa; SIMPLE converge desde el campo uniforme.
+  .venv/bin/python scripts/ver_campo.py "$caso" | tee "$caso/log.campo-inicial"
+  cat > "$caso/system/decomposeParDict" <<EOF
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      decomposeParDict;
+}
+numberOfSubdomains $nproc;
+method          scotch;
+EOF
+  if [ ! -d "$caso/processor0" ]; then
+    (cd "$caso" && decomposePar > log.decomposePar 2>&1) \
+      || { echo "$clave: decomposePar falló" >&2; exit 1; }
+  fi
+  (cd "$caso" && mpirun --bind-to none -np "$nproc" foamRun -parallel > log.foamRun 2>&1) \
+    || { echo "$clave: foamRun falló, ver $caso/log.foamRun" >&2; exit 1; }
+  (cd "$caso" && reconstructPar > log.reconstructPar 2>&1) \
+    || { echo "$clave: reconstructPar falló" >&2; exit 1; }
+  rm -rf "$caso"/processor*
+  echo "resuelto: $caso"
+}
+
+for clave in $lista; do
+  mallar_uno "$clave"
+  resolver_uno "$clave"
+done
+echo "Allrun terminado: $lista"

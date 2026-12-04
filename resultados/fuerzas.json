@@ -1,0 +1,128 @@
+{
+  "perfiles": {
+    "naca0012": {
+      "perfil": "naca0012",
+      "transitorio": false,
+      "tiempo_final": 800.0,
+      "n_muestras": 100,
+      "ventana": "últimas 100 iteraciones",
+      "Cl": {
+        "media": 0.49416207199999995,
+        "desv": 3.057880010726546e-05,
+        "min": 0.4941049,
+        "max": 0.4942098,
+        "n": 100
+      },
+      "Cd": {
+        "media": 0.07604301159999999,
+        "desv": 2.741729643856403e-06,
+        "min": 0.07603614,
+        "max": 0.07605074,
+        "n": 100
+      },
+      "eficiencia": 6.498454777138259
+    },
+    "naca0024": {
+      "perfil": "naca0024",
+      "transitorio": false,
+      "tiempo_final": 800.0,
+      "n_muestras": 100,
+      "ventana": "últimas 100 iteraciones",
+      "Cl": {
+        "media": 0.47347750699999996,
+        "desv": 6.021264527489286e-05,
+        "min": 0.4733591,
+        "max": 0.4735651,
+        "n": 100
+      },
+      "Cd": {
+        "media": 0.0843884542,
+        "desv": 4.94207166682135e-06,
+        "min": 0.08437483,
+        "max": 0.08439742,
+        "n": 100
+      },
+      "eficiencia": 5.610690603217614
+    },
+    "naca0018": {
+      "perfil": "naca0018",
+      "transitorio": false,
+      "tiempo_final": 800.0,
+      "n_muestras": 100,
+      "ventana": "últimas 100 iteraciones",
+      "Cl": {
+        "media": 0.492379317,
+        "desv": 5.068856489386804e-05,
+        "min": 0.4922782,
+        "max": 0.4924561,
+        "n": 100
+      },
+      "Cd": {
+        "media": 0.08137962660000002,
+        "desv": 3.686380940706725e-06,
+        "min": 0.08137188,
+        "max": 0.08138873,
+        "n": 100
+      },
+      "eficiencia": 6.050400297609621
+    },
+    "rectangulo": {
+      "perfil": "rectangulo",
+      "transitorio": true,
+      "tiempo_final": 3.0,
+      "n_muestras": 376,
+      "ventana": "t=1.5-3.0 s",
+      "Cl": {
+        "media": 0.026485441873385637,
+        "desv": 0.10685403958197631,
+        "min": -0.09868408,
+        "max": 0.1917926,
+        "n": 376
+      },
+      "Cd": {
+        "media": 0.1472599994680851,
+        "desv": 0.02029939179139312,
+        "min": 0.1175964,
+        "max": 0.1713211,
+        "n": 376
+      },
+      "eficiencia": 0.17985496379908442
+    },
+    "diamante": {
+      "perfil": "diamante",
+      "transitorio": true,
+      "tiempo_final": 3.0,
+      "n_muestras": 376,
+      "ventana": "t=1.5-3.0 s",
+      "Cl": {
+        "media": 0.08796943438829787,
+        "desv": 0.017287953724348944,
+        "min": 0.06302781,
+        "max": 0.1411959,
+        "n": 376
+      },
+      "Cd": {
+        "media": 0.03836889890957447,
+        "desv": 0.0025288370356657875,
+        "min": 0.03510438,
+        "max": 0.04533825,
+        "n": 376
+      },
+      "eficiencia": 2.2927276228494065
+    }
+  },
+  "ranking_por_eficiencia": [
+    "naca0012",
+    "naca0018",
+    "naca0024",
+    "diamante",
+    "rectangulo"
+  ],
+  "ranking_por_Cd": [
+    "diamante",
+    "naca0012",
+    "naca0018",
+    "naca0024",
+    "rectangulo"
+  ]
+}
