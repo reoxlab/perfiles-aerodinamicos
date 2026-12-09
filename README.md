@@ -134,7 +134,7 @@ unidades en sistema métrico.
 ```
 
 OpenFOAM 13 en `/opt/openfoam13` (`source
-/opt/openfoam13/etc/bashrc`). Referencia del vídeo original: reel
-de @LearnAero DffhJ-EsqWP (2026-11-08); los cinco perfiles a la
+/opt/openfoam13/etc/bashrc`). Referencia del vídeo: reel
+de DffhJ-EsqWP (2026-11-08); los cinco perfiles a la
 vez, sin etiquetas ni números — este proyecto añade etiquetas,
 leyenda, Cl/Cd y ranking, con la marca Reox Lab.
