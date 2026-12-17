@@ -149,7 +149,7 @@ python3 -m pytest -q
 python3 scripts/video110.py
 ```
 
-Se generan `perfiles-aerodinamicos-9x16-v110.mp4` y
-`perfiles-aerodinamicos-portada.png` en la raíz. La portada corresponde
-al segundo 30 del montaje de 45 s. El procedimiento del cálculo original
-se conserva en `docs/modelo.md`.
+Se generan el MP4 v1.1.0 y la portada en la raíz. La portada
+corresponde al segundo 30 del montaje de 45 s. El procedimiento
+del cálculo original se conserva en docs/modelo.md.
+OpenFOAM 13 en /opt/openfoam13.
