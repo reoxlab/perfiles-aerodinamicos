@@ -47,12 +47,12 @@ fuerzas se promedian en t = 1,5–3 s (unas 25 calles de vórtices).
 | 1 NACA 0012 | 0,494 | 0,0760 | 0,006 | 6,50 | SST, SIMPLE |
 | 2 NACA 0024 | 0,473 | 0,0844 | 0,003 | 5,61 | SST, SIMPLE |
 | 3 NACA 0018 | 0,492 | 0,0814 | 0,006 | 6,05 | SST, SIMPLE |
-| 4 Rectángulo | 0,027 | 0,1473 | 0,046 | 0,18 | laminar, PIMPLE |
+| 4 Rectángulo | 0,026 | 0,1473 | 0,046 | 0,18 | laminar, PIMPLE |
 | 5 Diamante | 0,088 | 0,0384 | −0,042 | 2,29 | laminar, PIMPLE |
 
 Cl y Cd medios: últimas 100 iteraciones (SIMPLE) o t = 1,5–3 s
 (PIMPLE; el Cl del rectángulo oscila ±0,11 por el desprendimiento,
-su media es 0,027). Método de fuerzas: función `forceCoeffs` de
+su media es 0,026). Método de fuerzas: función `forceCoeffs` de
 OpenFOAM sobre el parche `walls` (presión + viscosa), con `rhoInf`
 = 1,204 kg/m³. Detalle completo en `docs/modelo.md`.
 
@@ -110,31 +110,46 @@ como muestra la estela.
 - El borde de salida queda en 6 mm (el STL es de 2,5 mm y el snap
   lo engrosa); efecto menor frente al sesgo del Cd.
 
-## Vídeo
+## Vídeo v1.1.0
 
-`out/perfiles-aerodinamicos-9x16.mp4` — 1080×1920, 30 fps, ~50 s,
-sin audio. Estructura: 3 s de título, 37 s de cinco paneles con
-líneas de corriente animadas, 7 s de ranking y 3 s de tarjeta de
-suscripción («Ciencia y tecnología sin humo», @reoxlab). Cabecera
-Reox Lab con el crédito «Modelado con OpenFOAM», cada panel con su
-nombre y número, escala de color con leyenda (rapidez en m/s) y
-valores de Cl/Cd por perfil. Todo el texto en español y todas las
-unidades en sistema métrico.
+Se comparan las eficiencias de los cinco casos calculados. El sesgo del
+arrastre también afecta al cociente Cl/Cd. Por lo tanto, el orden obtenido
+se limita a estas simulaciones y queda pendiente de validación experimental.
+Se empleó el modelo de transporte de esfuerzos cortantes (SST) en los tres
+NACA, mientras que se usó el modelo laminar en los dos perfiles con aristas.
 
-## Reproducir
+Se conserva la malla del borde de ataque del NACA 0012 en
+`resultados/malla.png`. Se extrajo la cara situada en z = 0 de la malla
+de 210 890 celdas con `python3 scripts/malla_video.py`. Solo se requiere
+el directorio local `runs/naca0012/constant/polyMesh` para regenerar ese recorte.
+
+La rapidez se obtiene de las dos componentes de velocidad de
+`resultados/campos.npz`, con un paso espacial de 0,05 m. Se usa la misma
+escala de 0 a 15 m/s. La curva dorada representa la rapidez en función de
+la altura en x = 1,30 m, donde la línea blanca indica la posición del corte.
+Se conserva la escala horizontal y vertical entre los dos casos.
+
+Los trazos avanzan sobre las líneas de corriente de `resultados/streamlines.npz`
+para indicar el sentido del flujo. Su desplazamiento en pantalla carece de
+escala temporal física. Para el diamante y el rectángulo se alternan seis
+campos instantáneos separados por 0,3 s de simulación. Las eficiencias se
+calculan con las medias de las fuerzas de toda la ventana indicada en la
+tabla, no con los seis campos de la animación.
+
+## Reproducción del montaje en Magi
+
+Se requiere Python 3 con NumPy, Pillow y pytest, FFmpeg con libx264 y AAC,
+DejaVu Sans Mono y, para reproducir la tipografía del vídeo, Montserrat
+Variable en `~/.fonts/Montserrat-Variable.ttf`. El archivo de música propia
+CC0 1.0 se lee de `~/musica-reoxlab/reoxlab-tema-pulso-45s-norm.wav`.
+Desde la raíz se ejecutan las pruebas y el montaje sin invocar OpenFOAM.
 
 ```sh
-./Allrun            # los 5 perfiles, 4 procesos MPI
-./Allrun naca0012   # un perfil
-.venv/bin/python scripts/extraer_fuerzas.py
-.venv/bin/python scripts/muestrear_campo.py
-.venv/bin/python scripts/streamlines.py
-.venv/bin/python render/video_pygame.py   # solo en Magi
-.venv/bin/python -m pytest tests -q
+python3 -m pytest -q
+python3 scripts/video110.py
 ```
 
-OpenFOAM 13 en `/opt/openfoam13` (`source
-/opt/openfoam13/etc/bashrc`). Referencia del vídeo original: reel
-de @LearnAero DffhJ-EsqWP (2026-11-08); los cinco perfiles a la
-vez, sin etiquetas ni números — este proyecto añade etiquetas,
-leyenda, Cl/Cd y ranking, con la marca Reox Lab.
+Se generan `perfiles-aerodinamicos-9x16-v110.mp4` y
+`perfiles-aerodinamicos-portada.png` en la raíz. La portada corresponde
+al segundo 30 del montaje de 45 s. El procedimiento del cálculo original
+se conserva en `docs/modelo.md`.

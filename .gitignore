@@ -11,3 +11,4 @@ log.*
 # Verificación visual y parches de un solo uso (no son del repo)
 frames/
 tmp_*.py
+casos/
